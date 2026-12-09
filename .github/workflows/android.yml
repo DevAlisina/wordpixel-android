@@ -60,11 +60,31 @@ jobs:
       - name: Build validation APK for non-release runs
         if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
         run: gradle --no-daemon -PciVersionName="$VERSION_NAME" -PciVersionCode="$VERSION_CODE" :app:assembleDebug
+      - name: Install compression tools
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full xz-utils zstd
+          if ! command -v precomp >/dev/null; then
+            if command -v brew >/dev/null; then
+              HOMEBREW_NO_AUTO_UPDATE=1 brew install precomp || echo "::warning::Precomp installation failed"
+            elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+              HOMEBREW_NO_AUTO_UPDATE=1 /home/linuxbrew/.linuxbrew/bin/brew install precomp || echo "::warning::Precomp installation failed"
+              echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+            else
+              echo "::warning::Precomp unavailable on this runner"
+            fi
+          fi
+      - name: Benchmark external APK compression
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 scripts/benchmark-compression.py "dist/WordPixel-$VERSION_NAME.apk"
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: WordPixel-APK
-          path: dist/*.apk
+          path: dist/
+          compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
@@ -99,7 +119,7 @@ jobs:
           tag="v$version"
           apk="dist/WordPixel-$version.apk"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$tag" "$apk" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$tag" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WordPixel $version" --prerelease --generate-notes
+            gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WordPixel $version" --prerelease --generate-notes
           fi

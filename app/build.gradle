@@ -1,9 +1,11 @@
 plugins { id 'com.android.application' }
 def ciKeystore = providers.environmentVariable('WORDPIXEL_KEYSTORE').orNull
+def buildVersionCode = providers.gradleProperty('ciVersionCode').orElse('2').get().toInteger()
+def buildVersionName = providers.gradleProperty('ciVersionName').orElse('0.2.0').get()
 android {
  namespace 'io.github.devalisina.wordpixel'
  compileSdk 35
- defaultConfig { applicationId 'io.github.devalisina.wordpixel'; minSdk 23; targetSdk 35; versionCode (project.findProperty('ciVersionCode') ?: '2').toString().toInteger(); versionName (project.findProperty('ciVersionName') ?: '0.2.0').toString() }
+ defaultConfig { applicationId 'io.github.devalisina.wordpixel'; minSdk 23; targetSdk 35; versionCode = buildVersionCode; versionName = buildVersionName }
  signingConfigs {
   if (ciKeystore) {
    ci {
