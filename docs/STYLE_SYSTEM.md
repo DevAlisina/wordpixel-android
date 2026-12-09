@@ -1,0 +1,3 @@
+# Document style system
+
+WPX3 persists custom style definitions and their parent IDs. WPX2 remains readable. The editor session owns immutable paragraph-tree revisions and shares equal prefix/suffix nodes between edits. Android's editable buffer is still captured at each transaction boundary; direct operations on individual tree nodes and per-paragraph measurement caching are subsequent optimization work. The style manager creates, modifies and applies document-scoped named styles, supports inheritance of character properties, prevents cycles and protects referenced custom definitions. Paragraph style property inheritance, resource remapping inside custom style definitions and advanced decoration are not yet complete.

@@ -1,0 +1,12 @@
+package io.github.devalisina.wordpixel.core;
+/** Editor transaction boundary; platform text buffers are projections of the current revision. */
+public final class DocumentSession {
+ private final History<TreeDocument> history;
+ public DocumentSession(RichDocument initial,int limit){history=new History<>(TreeDocument.from(initial,null),limit);}
+ public TreeDocument tree(){return history.current();}
+ public RichDocument document(){return tree().flatten();}
+ public void commit(RichDocument next){if(!document().equals(next))history.commit(TreeDocument.from(next,tree()));}
+ public RichDocument undo(){return history.undo().flatten();}
+ public RichDocument redo(){return history.redo().flatten();}
+ public boolean any(java.util.function.Predicate<RichDocument> test){return history.any(t->test.test(t.flatten()));}
+}
