@@ -1,0 +1,3 @@
+# Typography and pagination
+
+New paragraph properties: first-line indentation, before/after spacing, explicit tab positions, widow/orphan control and keep with next. OpenType feature controls and text effects use Android TextPaint. Tracking uses native letter spacing. Selection snaps to logical character boundaries and drag selection scrolls across pages. Print and PDF share a bounded cache of complete layouts; edits are coalesced. This is not yet incremental paragraph shaping or a tree-native editor. Styled underline options currently render as a single underline. Arabic justification remains inter-word expansion, not contextual kashida shaping. The grapheme helper covers common combining sequences, flags and ZWJ, not every Unicode segmentation rule.
