@@ -5,8 +5,14 @@ public final class RichDocument {
  public record Mark(int start,int end,String kind,String value) {
   public Mark { if(start<0||end<=start||kind==null||value==null)throw new IllegalArgumentException("mark"); }
  }
- public record Sheet(int width,int height,int left,int top,int right,int bottom,String header,String footer,boolean numbers) {
-  public Sheet { if(width<1440||height<1440||width>86400||height>86400||left<0||top<0||right<0||bottom<0||width-(long)left-right<720||height-(long)top-bottom<720||header==null||footer==null)throw new IllegalArgumentException("page geometry"); }
+ public record Sheet(int width,int height,int left,int top,int right,int bottom,String header,String footer,boolean numbers,int columns,int columnGap,int gutter,boolean rightBinding,boolean mirror,boolean differentEven,String evenHeader,String evenFooter) {
+  public Sheet(int width,int height,int left,int top,int right,int bottom,String header,String footer,boolean numbers){this(width,height,left,top,right,bottom,header,footer,numbers,1,360,0,false,false,false,"","");}
+  public Sheet { if(width<1440||height<1440||width>86400||height>86400||left<0||top<0||right<0||bottom<0||width-(long)left-right<720||height-(long)top-bottom<720||header==null||footer==null||evenHeader==null||evenFooter==null||columns<1||columns>4||columnGap<0||columnGap>2880||gutter<0||gutter>4320||(width-(long)left-right-gutter-(columns-1L)*columnGap)<720L*columns)throw new IllegalArgumentException("page geometry"); }
+  public int contentWidth(){return width-left-right-gutter;}
+  public int columnWidth(){return (contentWidth()-(columns-1)*columnGap)/columns;}
+  public int pageLeft(int page){boolean swap=mirror&&(page%2==1);return (swap?right:left)+((rightBinding^swap)?0:gutter);}
+  public String pageHeader(int page){return differentEven&&page%2==1?evenHeader:header;}
+  public String pageFooter(int page){return differentEven&&page%2==1?evenFooter:footer;}
   public static Sheet a4(){return new Sheet(11906,16838,1134,1134,1134,1134,"","",true);}
  }
  public final Map<String,StyleCatalog.Style> styles; public final String text; public final List<Mark> marks; public final Sheet sheet; public final int direction; public final boolean justify;
