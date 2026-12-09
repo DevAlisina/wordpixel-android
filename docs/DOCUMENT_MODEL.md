@@ -1,5 +1,7 @@
 # Document model
 
-`Document` owns sections. A section specifies page geometry and an ordered sequence of blocks. Paragraphs contain styled text runs and independent direction/alignment settings. Runs cannot contain paragraph delimiters. The core uses UTF-16 positions; editing must additionally honor grapheme boundaries. Styles have stable logical references in paragraphs; full inheritance and numbering definitions are future work.
+The native logical document uses UTF-16 offsets and typed marks over text. Paragraphs, styles and section properties are independently resolved for rendering. U+FFFC represents an embedded object with a typed object mark. Section breaks carry section-specific sheet geometry. Layout-derived display offsets (including print kashida) are mapped back to logical positions rather than saved as extra content.
 
-The Android draft schema is version 1: text, global direction, and typed formatting spans with UTF-16 start/end offsets. It is not the final interchange format and is not DOCX. Font files remain private application resources. A later migration will map draft spans into runs and paragraphs. Page slices are derived and never persisted.
+WPX4 is the current native container; older WPX2/3 are readable. It stores text, marks, page geometry, style definitions and resources. Font and image assets are private local resources, with packaging controlled by save options. Page slices and layout caches are derived, not persisted. Page coordinates are twips.
+
+Tables store cell text, spans and per-cell format (T3, backward-readable T2). Drawings store dimensions, content/resource, rotation, wrap, offsets, layer and group (D3). Lists have level, numbering type and symbol; styles have parent and next-paragraph references. DOCX is an interchange subset; use WPX for native editing fidelity.

@@ -1,9 +1,16 @@
 # WordPixel
 
-Native Android word processor prototype. Application ID: `io.github.devalisina.wordpixel`.
+Native, offline Android word processor (application ID `io.github.devalisina.wordpixel`). Java, minimum SDK 23; no WebView, Compose or NDK.
 
 ## Build
-JDK 17, Gradle 8.9, Android SDK 35 required. Run `gradle :engine-core:test :app:assembleDebug`. No Gradle wrapper is bundled in this snapshot. No WebView or NDK.
+JDK 17, Gradle 8.9, Android SDK 35. Run `gradle :engine-core:test :app:lintDebug :app:assembleDebug`. Release builds and five external APK compression benchmarks run in GitHub Actions.
 
-## Current scope
-Single local autosaved draft; native mobile editor; selected-text bold, italic, underline, size and font application; font import; alignment and global text direction; bounded undo/redo; read-only A4 pagination preview. The editing buffer is transitional and not yet wired to the logical document model. Font import supports files, not full family indexing. No DOCX, PDF, tables, shapes, list styling, paged editing, zoom or multi-document UI yet. Android build/device verification required.
+## Features
+- Mobile and editable print projections, zoom, PDF output and Android printing.
+- Local WPX documents, autosaved recovery draft, recent documents, native open/save and an editor landing screen.
+- Imported font metadata and search, character/paragraph formatting, inherited document styles and multilevel lists.
+- Tables with merged cells, cell formatting and row pagination; images, shapes, text boxes, floating placement and graphic groups.
+- Custom paper, sections, columns, mirrored margins, independent headers/footers and page numbers.
+- DOCX import/export for the common supported subset.
+
+See [feature status](docs/FEATURE_STATUS.md) for limitations, [architecture](docs/ENGINE_ARCHITECTURE.md) for implementation details and [document model](docs/DOCUMENT_MODEL.md) for storage. CI verifies compilation, unit tests and lint; it is not a substitute for device and Word interoperability testing.
