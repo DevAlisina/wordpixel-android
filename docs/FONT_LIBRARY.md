@@ -1,0 +1,3 @@
+# Font library
+
+Imported SFNT fonts are private resources. The picker reads family, subfamily, weight, embedding flags and fvar axes, and previews the actual selected typeface. TTC face selection and variable axes require API 26; API 23–25 can use the default face. Font marks preserve resource ID, collection face and axes in the existing WPX manifest. Embedded assets are remapped on import. Restricted or bitmap-only embedding flags cause the file to be omitted. User must still respect the font license. Removal protects current and undo/redo documents; externally saved files without embedded fonts may lose access. No system font installation or root is needed.
