@@ -8,7 +8,8 @@ public final class DocumentSession {
  public TreeDocument tree(){return history.current();}
  public RichDocument document(){return tree().flatten();}
  public void commit(RichDocument next){history.commit(TreeDocument.from(next,tree()));}
- public void replace(TreeDocument.Region region,RichDocument local){history.commit(tree().replace(region,local));}
+ public void replace(TreeDocument.Region region,RichDocument local){replace(region,local,false);}
+ public void replace(TreeDocument.Region region,RichDocument local,boolean coalesce){history.commit(tree().replace(region,local),coalesce);}
  public RichDocument undo(){return history.undo().flatten();}
  public RichDocument redo(){return history.redo().flatten();}
  public boolean any(java.util.function.Predicate<RichDocument> test){return history.any(t->test.test(t.flatten()));}

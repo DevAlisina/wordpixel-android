@@ -8,7 +8,8 @@ public final class History<T> {
  public boolean canRedo(){return !redo.isEmpty();}
  public T current(){return current;}
  public boolean any(java.util.function.Predicate<T> predicate){if(predicate.test(current))return true;for(T x:undo)if(predicate.test(x))return true;for(T x:redo)if(predicate.test(x))return true;return false;}
- public void commit(T next){Objects.requireNonNull(next);if(current.equals(next))return;undo.push(current);while(undo.size()>limit)undo.removeLast();current=next;redo.clear();}
+ public void commit(T next){commit(next,false);}
+ public void commit(T next,boolean coalesce){Objects.requireNonNull(next);if(current.equals(next))return;if(!coalesce||undo.isEmpty()||!redo.isEmpty())undo.push(current);while(undo.size()>limit)undo.removeLast();current=next;redo.clear();}
  public T undo(){if(!undo.isEmpty()){redo.push(current);current=undo.pop();}return current;}
  public T redo(){if(!redo.isEmpty()){undo.push(current);current=redo.pop();}return current;}
 }
