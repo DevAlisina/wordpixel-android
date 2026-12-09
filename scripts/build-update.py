@@ -45,9 +45,16 @@ def main():
     if a.apks:
         with zipfile.ZipFile(a.apks) as z:
             splits=[n for n in z.namelist() if n.startswith('splits/') and n.endswith('.apk')]
-            expected={'splits/base-master.apk':'wp-base.apk','splits/editor-master.apk':'wp-editor.apk'}
-            if set(splits)!=set(expected): raise SystemExit(f'Unexpected split set: {splits}')
-            for n,name in expected.items(): (d/name).write_bytes(z.read(n))
+            expected={}
+            import re
+            for n in splits:
+                match=re.fullmatch(r'splits/(base|editor)-master(?:_[0-9]+)?\.apk',n)
+                if not match: raise SystemExit(f'Unexpected split: {n}')
+                name=f'wp-{match.group(1)}.apk'
+                if name in expected: raise SystemExit(f'Multiple variants for {name}: {splits}')
+                expected[name]=n
+            if set(expected)!={'wp-base.apk','wp-editor.apk'}: raise SystemExit(f'Unexpected split set: {splits}')
+            for name,n in expected.items(): (d/name).write_bytes(z.read(n))
     files={'universal':f'WordPixel-{a.version}.apk','base':'wp-base.apk','editor':'wp-editor.apk'}
     previous=pathlib.Path(a.previous) if a.previous else None
     previous_manifest=None
