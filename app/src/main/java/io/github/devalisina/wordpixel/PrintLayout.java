@@ -14,5 +14,6 @@ final class PrintLayout{
  int pageAt(float y,int gap){int at=0;for(int i=0;i<physical.size();i++){int next=at+height(i)+gap;if(y<next)return i;at=next;}return physical.size()-1;}
  void draw(Canvas c,int index,boolean selection){Page p=physical.get(index);p.section.draw(c,p.local,selection);}
  int hit(int index,float x,float y){Page p=physical.get(index);return p.start+p.section.hit(p.local,x,y);}
+ FloatingLayout.Hit graphicHit(int index,float x,float y){Page p=physical.get(index);FloatingLayout.Hit hit=p.section.graphicHit(p.local,x,y);return hit==null?null:new FloatingLayout.Hit(p.start+hit.offset(),hit.bounds());}
  ParagraphLayout.TableHit tableHit(int index,float x,float y){Page p=physical.get(index);ParagraphLayout.TableHit hit=p.section.tableHit(p.local,x,y);return hit==null?null:new ParagraphLayout.TableHit(p.start+hit.offset(),hit.row(),hit.column(),hit.bounds());}
 }
