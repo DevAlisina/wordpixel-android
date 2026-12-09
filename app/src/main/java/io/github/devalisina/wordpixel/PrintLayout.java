@@ -5,13 +5,13 @@ final class PrintLayout{
  interface Selection{int start();int end();boolean focused();}
  interface Measure{StaticLayout measure(TreeDocument.Paragraph paragraph,RichDocument source,boolean last);}
  private record Page(SectionPrintLayout section,int local,int start,int end){}
- final List<Pagination.Slice> pages=new ArrayList<>();private final List<Page> physical=new ArrayList<>();final int w;
- PrintLayout(RichDocument doc,Measure measure,ParagraphLayout.Overlay overlay,Selection selection){int maximum=1;for(Sections.Part part:Sections.split(doc)){RichDocument local=part.document();int offset=part.start(),length=local.text.length();Selection relative=new Selection(){public int start(){return Math.max(0,Math.min(length,selection.start()-offset));}public int end(){return Math.max(0,Math.min(length,selection.end()-offset));}public boolean focused(){return selection.focused()&&selection.start()>=offset&&selection.start()<=part.end();}};SectionPrintLayout section=new SectionPrintLayout(local,(p,last)->measure.measure(p,local,last),overlay,relative,pages.size());maximum=Math.max(maximum,section.w);for(int i=0;i<section.pages.size();i++){pages.add(section.pages.get(i));physical.add(new Page(section,i,offset,part.end()));}}w=maximum;}
+ final List<Pagination.Slice> pages=new ArrayList<>();private final List<Page> physical=new ArrayList<>();final int w;private final int[] pageTops;
+ PrintLayout(RichDocument doc,Measure measure,ParagraphLayout.Overlay overlay,Selection selection){int maximum=1;for(Sections.Part part:Sections.split(doc)){RichDocument local=part.document();int offset=part.start(),length=local.text.length();Selection relative=new Selection(){public int start(){return Math.max(0,Math.min(length,selection.start()-offset));}public int end(){return Math.max(0,Math.min(length,selection.end()-offset));}public boolean focused(){return selection.focused()&&selection.start()>=offset&&selection.start()<=part.end();}};SectionPrintLayout section=new SectionPrintLayout(local,(p,last)->measure.measure(p,local,last),overlay,relative,pages.size());maximum=Math.max(maximum,section.w);for(int i=0;i<section.pages.size();i++){pages.add(section.pages.get(i));physical.add(new Page(section,i,offset,part.end()));}}w=maximum;pageTops=new int[physical.size()+1];for(int i=0;i<physical.size();i++)pageTops[i+1]=pageTops[i]+height(i);}
  int width(int page){return physical.get(page).section.w;}
  int height(int page){return physical.get(page).section.h;}
- int top(int page,int gap){int y=0;for(int i=0;i<page;i++)y+=height(i)+gap;return y;}
+ int top(int page,int gap){return pageTops[page]+page*gap;}
  int totalHeight(int gap){return top(physical.size(),gap);}
- int pageAt(float y,int gap){int at=0;for(int i=0;i<physical.size();i++){int next=at+height(i)+gap;if(y<next)return i;at=next;}return physical.size()-1;}
+ int pageAt(float y,int gap){int lo=0,hi=physical.size()-1;while(lo<hi){int mid=(lo+hi+1)/2;if(top(mid,gap)<=y)lo=mid;else hi=mid-1;}return lo;}
  void draw(Canvas c,int index,boolean selection){Page p=physical.get(index);p.section.draw(c,p.local,selection);}
  int hit(int index,float x,float y){Page p=physical.get(index);return p.start+p.section.hit(p.local,x,y);}
  FloatingLayout.Hit graphicHit(int index,float x,float y){Page p=physical.get(index);FloatingLayout.Hit hit=p.section.graphicHit(p.local,x,y);return hit==null?null:new FloatingLayout.Hit(p.start+hit.offset(),hit.bounds());}
