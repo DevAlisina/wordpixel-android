@@ -13,6 +13,8 @@ final class PrintLayout{
  int totalHeight(int gap){return top(physical.size(),gap);}
  int pageAt(float y,int gap){int lo=0,hi=physical.size()-1;while(lo<hi){int mid=(lo+hi+1)/2;if(top(mid,gap)<=y)lo=mid;else hi=mid-1;}return lo;}
  void draw(Canvas c,int index,boolean selection){Page p=physical.get(index);p.section.draw(c,p.local,selection);}
+ record Caret(int page,RectF bounds){}
+ Caret caret(int offset){for(int i=0;i<physical.size();i++){Page p=physical.get(i);if(offset<p.start||offset>p.end)continue;RectF bounds=p.section.caret(p.local,offset-p.start);if(bounds!=null)return new Caret(i,bounds);}return null;}
  int hit(int index,float x,float y){Page p=physical.get(index);return p.start+p.section.hit(p.local,x,y);}
  FloatingLayout.Hit graphicHit(int index,float x,float y){Page p=physical.get(index);FloatingLayout.Hit hit=p.section.graphicHit(p.local,x,y);return hit==null?null:new FloatingLayout.Hit(p.start+hit.offset(),hit.bounds());}
  ParagraphLayout.TableHit tableHit(int index,float x,float y){Page p=physical.get(index);ParagraphLayout.TableHit hit=p.section.tableHit(p.local,x,y);return hit==null?null:new ParagraphLayout.TableHit(p.start+hit.offset(),hit.row(),hit.column(),hit.bounds());}

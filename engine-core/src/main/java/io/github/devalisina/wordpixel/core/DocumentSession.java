@@ -3,6 +3,8 @@ package io.github.devalisina.wordpixel.core;
 public final class DocumentSession {
  private final History<TreeDocument> history;
  public DocumentSession(RichDocument initial,int limit){history=new History<>(TreeDocument.from(initial,null),limit);}
+ public boolean canUndo(){return history.canUndo();}
+ public boolean canRedo(){return history.canRedo();}
  public TreeDocument tree(){return history.current();}
  public RichDocument document(){return tree().flatten();}
  public void commit(RichDocument next){history.commit(TreeDocument.from(next,tree()));}

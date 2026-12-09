@@ -21,13 +21,13 @@ final class RibbonBar extends LinearLayout {
  private final UiLanguage language;private final Map<String,TextView> fields=new HashMap<>(),tabs=new LinkedHashMap<>();
  private final Map<String,View> toggles=new HashMap<>();private final Map<String,String> values=new HashMap<>();
  private final Map<String,String> labels=new HashMap<>();
- private final LinearLayout tools;private final HorizontalScrollView strip;private final ImageButton collapse;
+ private final LinearLayout tools,tabItems; private String contextTab="";private boolean compact;private final HorizontalScrollView strip;private final ImageButton collapse;
  private boolean expanded=true;private final Consumer<String> onTab;
  RibbonBar(Context context,UiLanguage language,Consumer<String> onTab){super(context);this.language=language;this.onTab=onTab;setOrientation(VERTICAL);setBackgroundColor(Color.WHITE);
   LinearLayout tabRow=new LinearLayout(context);tabRow.setGravity(Gravity.CENTER_VERTICAL);
   HorizontalScrollView tabScroll=new HorizontalScrollView(context);tabScroll.setHorizontalScrollBarEnabled(false);tabScroll.setFillViewport(true);
-  LinearLayout tabItems=new LinearLayout(context);tabItems.setGravity(Gravity.CENTER_VERTICAL);
-  for(String key:new String[]{"Home","Insert","Layout","Review","View"}){TextView v=new TextView(context);v.setText(language.text(key));v.setTextSize(14);v.setGravity(Gravity.CENTER);v.setPadding(dp(12),0,dp(12),0);v.setMinWidth(dp(58));v.setFocusable(true);v.setBackground(buttonBackground(false));v.setOnClickListener(w->{setExpanded(true);onTab.accept(key);});tabs.put(key,v);tabItems.addView(v,new LayoutParams(-2,dp(48)));}
+  tabItems=new LinearLayout(context);tabItems.setGravity(Gravity.CENTER_VERTICAL);
+  for(String key:new String[]{"Home","Insert","Layout","Review","View","Table Layout","Picture Format","Shape Format"}){TextView v=new TextView(context);v.setText(language.text(key));v.setTextSize(14);v.setGravity(Gravity.CENTER);v.setPadding(dp(12),0,dp(12),0);v.setMinWidth(dp(58));v.setFocusable(true);v.setBackground(buttonBackground(false));v.setOnClickListener(w->{setExpanded(true);onTab.accept(key);});tabs.put(key,v);tabItems.addView(v,new LayoutParams(-2,dp(48)));if(key.endsWith("Format")||key.equals("Table Layout"))v.setVisibility(GONE);}
   tabScroll.addView(tabItems,new FrameLayout.LayoutParams(-2,-1));tabRow.addView(tabScroll,new LayoutParams(0,dp(48),1));
   collapse=icon(tabRow,null,"Collapse ribbon","up",()->setExpanded(!expanded));addView(tabRow,new LayoutParams(-1,dp(48)));addRule(this);
   strip=new HorizontalScrollView(context);strip.setHorizontalScrollBarEnabled(true);strip.setFillViewport(true);
@@ -37,6 +37,10 @@ final class RibbonBar extends LinearLayout {
  private Drawable buttonBackground(boolean outlined){GradientDrawable normal=new GradientDrawable();normal.setColor(outlined?Color.WHITE:Color.TRANSPARENT);normal.setCornerRadius(dp(5));if(outlined)normal.setStroke(dp(1),LINE);GradientDrawable active=new GradientDrawable();active.setColor(ACTIVE);active.setCornerRadius(dp(5));if(outlined)active.setStroke(dp(1),BLUE);StateListDrawable state=new StateListDrawable();state.addState(new int[]{android.R.attr.state_selected},active);state.addState(new int[]{},normal);return new RippleDrawable(ColorStateList.valueOf(0x332359a6),state,null);}
  private void addRule(LinearLayout parent){View line=new View(getContext());line.setBackgroundColor(LINE);parent.addView(line,new LayoutParams(-1,dp(1)));}
  void setExpanded(boolean value){expanded=value;strip.setVisibility(value?VISIBLE:GONE);collapse.setImageDrawable(new RibbonIcon(value?"up":"down",INK,dp(24)));String label=language.text(value?"Collapse ribbon":"Expand ribbon");collapse.setContentDescription(label);TooltipCompat.setTooltipText(collapse,label);}
+ boolean expanded(){return expanded;}
+ void context(String key){if(contextTab.equals(key))return;contextTab=key;for(String name:new String[]{"Table Layout","Picture Format","Shape Format"})tabs.get(name).setVisibility(name.equals(key)?VISIBLE:GONE);}
+ void compact(boolean value){compact=value;}
+ boolean compact(){return compact;}
  void begin(String tab){tools.removeAllViews();fields.clear();toggles.clear();values.clear();labels.clear();for(Map.Entry<String,TextView> e:tabs.entrySet()){boolean active=e.getKey().equals(tab);TextView v=e.getValue();v.setSelected(active);v.setTextColor(active?BLUE:INK);v.setTypeface(android.graphics.Typeface.DEFAULT,active?android.graphics.Typeface.BOLD:android.graphics.Typeface.NORMAL);}strip.scrollTo(0,0);strip.post(()->strip.scrollTo(getLayoutDirection()==LAYOUT_DIRECTION_RTL?Math.max(0,tools.getWidth()-strip.getWidth()):0,0));}
  LinearLayout group(String label){if(tools.getChildCount()>0){View rule=new View(getContext());rule.setBackgroundColor(LINE);LayoutParams lp=new LayoutParams(dp(1),dp(100));lp.setMargins(dp(4),dp(5),dp(4),dp(5));tools.addView(rule,lp);}
   LinearLayout column=new LinearLayout(getContext());column.setOrientation(VERTICAL);column.setPadding(dp(2),dp(2),dp(2),dp(2));tools.addView(column,new LayoutParams(-2,-2));TextView caption=new TextView(getContext());caption.setText(language.text(label));caption.setTextColor(0xff606a76);caption.setTextSize(11);caption.setGravity(Gravity.CENTER);caption.setPadding(0,dp(1),0,dp(2));column.addView(caption,new LayoutParams(-1,dp(18)));return column;}
