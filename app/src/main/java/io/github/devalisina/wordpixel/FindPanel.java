@@ -9,5 +9,5 @@ final class FindPanel extends LinearLayout{
  void focusQuery(){query.requestFocus();}
  String query(){return query.getText().toString();}
  boolean sensitive(){return sensitive.isChecked();}
- private void button(LinearLayout row,String text,String description,Runnable action){Button b=new Button(getContext(),null,android.R.attr.borderlessButtonStyle);b.setText(text);b.setAllCaps(false);b.setContentDescription(description);b.setMinWidth((int)(48*getResources().getDisplayMetrics().density));b.setOnClickListener(v->action.run());row.addView(b);}
+ private void button(LinearLayout row,String text,String description,Runnable action){Button b=new Button(getContext(),null,android.R.attr.borderlessButtonStyle);b.setText(text);b.setAllCaps(false);b.setContentDescription(description);DesignTokens tokens=new DesignTokens(getContext());b.setMinWidth(tokens.touch());b.setMinHeight(tokens.row());b.setTextSize(tokens.metrics.text());b.setOnClickListener(v->action.run());row.addView(b);}
 }

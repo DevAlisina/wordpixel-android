@@ -1,0 +1,7 @@
+# Adaptive and accessible editor
+
+DesignTokens centralizes the toolbar color, typography, padding, icon and touch dimensions. AdaptiveUi is an Android-independent window policy; it is tested at 320, 360, 412, 640, 800 and 840 dp widths and 100%, 130% and 200% system font scales. UI density and top/bottom/automatic placement are saved independently from document zoom. Compact mode offers user-selected favorites and an overflow menu for all commands in the current tab. At narrow widths title actions move to the file menu. Heading navigation moves to a side panel at 600dp and above; rulers are hidden when vertical space is constrained.
+
+Searchable selectors use bounded popup surfaces with bottom placement on small/short windows; swatches are dynamically columned and scrollable. Text and object selection handles keep screen-space hit areas independent of document zoom. Ctrl+S/F/G/A/C/B/I/U/Z/Y/X/V are handled by the editor; normal focus traversal remains native. Print accessibility exposes visible virtual page, paragraph and object nodes with basic focus, selection and scrolling.
+
+Limitations: this is not a complete TalkBack conformance test. Virtual object bounds are approximate paragraph-line bounds, not individual table cells. Legacy advanced property dialogs retain native AlertDialog behavior; not all dialogs are bottom sheets. The layout policy tests do not replace emulator/device UI testing. Native document dimensions, light theme, minimum SDK and five compression methods are unchanged.
