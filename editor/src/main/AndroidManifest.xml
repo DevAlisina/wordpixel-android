@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:dist="http://schemas.android.com/apk/distribution">
+ <dist:module dist:title="@string/editor_feature_title">
+  <dist:delivery><dist:install-time><dist:removable dist:value="true"/></dist:install-time></dist:delivery>
+  <dist:fusing dist:include="true"/>
+ </dist:module>
+ <application>
+  <activity android:name="io.github.devalisina.wordpixel.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+  <receiver android:name="io.github.devalisina.wordpixel.UpdateReceiver" android:exported="false"/>
+ </application>
+</manifest>

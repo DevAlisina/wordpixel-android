@@ -41,6 +41,7 @@ jobs:
         shell: bash
         env:
           ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ -z "$ANDROID_DEBUG_KEYSTORE_B64" ]]; then
             echo "::error::Missing ANDROID_DEBUG_KEYSTORE_B64 secret"
@@ -57,6 +58,16 @@ jobs:
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not found}}"
           "$sdk_root/build-tools/35.0.0/apksigner" verify --verbose "dist/WordPixel-$VERSION_NAME.apk"
           "$sdk_root/build-tools/35.0.0/aapt" dump badging "dist/WordPixel-$VERSION_NAME.apk" | sed -n '1p'
+          gradle --no-daemon -PsplitBuild=true -PciVersionName="$VERSION_NAME" -PciVersionCode="$VERSION_CODE" :app:bundleRelease
+          curl --fail --location --retry 3 'https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar' -o "$RUNNER_TEMP/bundletool.jar"
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle=app/build/outputs/bundle/release/app-release.aab --output="$RUNNER_TEMP/wordpixel.apks" --ks="$WORDPIXEL_KEYSTORE" --ks-key-alias=androiddebugkey --ks-pass=pass:android --key-pass=pass:android --overwrite
+          mkdir -p "$RUNNER_TEMP/previous-wp"
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 30 --json tagName,isDraft,assets --jq '[.[] | select(.isDraft == false and any(.assets[]; .name == "update-manifest.json"))][0].tagName // empty' || true)
+          if [[ -n "$previous" ]]; then
+            gh release download "$previous" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/previous-wp" --pattern 'update-manifest.json' --pattern 'wp-base.apk' --pattern 'wp-editor.apk' --pattern 'WordPixel-*.apk' || true
+          fi
+          python3 scripts/build-update.py --dist dist --version "$VERSION_NAME" --code "$VERSION_CODE" --apks "$RUNNER_TEMP/wordpixel.apks" --previous "$RUNNER_TEMP/previous-wp"
+          for split in dist/wp-*.apk; do "$sdk_root/build-tools/35.0.0/apksigner" verify --verbose "$split"; done
       - name: Build validation APK for non-release runs
         if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
         run: gradle --no-daemon -PciVersionName="$VERSION_NAME" -PciVersionCode="$VERSION_CODE" :app:assembleDebug

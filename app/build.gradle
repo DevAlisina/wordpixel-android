@@ -2,7 +2,13 @@ plugins { id 'com.android.application' }
 def ciKeystore = providers.environmentVariable('WORDPIXEL_KEYSTORE').orNull
 def buildVersionCode = providers.gradleProperty('ciVersionCode').orElse('2').get().toInteger()
 def buildVersionName = providers.gradleProperty('ciVersionName').orElse('0.2.0').get()
+def splitBuild = providers.gradleProperty('splitBuild').orElse('false').get() == 'true'
 android {
+ if (splitBuild) {
+  dynamicFeatures = [':editor']
+  sourceSets { main { java.srcDirs = ['src/splitBase/java']; manifest.srcFile 'src/splitBase/AndroidManifest.xml' } }
+  bundle { language { enableSplit = false }; density { enableSplit = false }; abi { enableSplit = false } }
+ }
  namespace 'io.github.devalisina.wordpixel'
  compileSdk 35
  defaultConfig { applicationId 'io.github.devalisina.wordpixel'; minSdk 23; targetSdk 35; versionCode = buildVersionCode; versionName = buildVersionName; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
