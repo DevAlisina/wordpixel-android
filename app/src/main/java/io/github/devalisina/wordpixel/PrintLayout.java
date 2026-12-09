@@ -7,6 +7,8 @@ final class PrintLayout{
  private record Page(SectionPrintLayout section,int local,int start,int end){}
  final List<Pagination.Slice> pages=new ArrayList<>();private final List<Page> physical=new ArrayList<>();final int w;private final int[] pageTops;
  PrintLayout(RichDocument doc,Measure measure,ParagraphLayout.Overlay overlay,Selection selection){int maximum=1;for(Sections.Part part:Sections.split(doc)){RichDocument local=part.document();int offset=part.start(),length=local.text.length();Selection relative=new Selection(){public int start(){return Math.max(0,Math.min(length,selection.start()-offset));}public int end(){return Math.max(0,Math.min(length,selection.end()-offset));}public boolean focused(){return selection.focused()&&selection.start()>=offset&&selection.start()<=part.end();}};SectionPrintLayout section=new SectionPrintLayout(local,(p,last)->measure.measure(p,local,last),overlay,relative,pages.size());maximum=Math.max(maximum,section.w);for(int i=0;i<section.pages.size();i++){pages.add(section.pages.get(i));physical.add(new Page(section,i,offset,part.end()));}}w=maximum;pageTops=new int[physical.size()+1];for(int i=0;i<physical.size();i++)pageTops[i+1]=pageTops[i]+height(i);}
+ RichDocument.Sheet sheet(int page){return physical.get(page).section.doc.sheet;}
+ int sectionStart(int page){return physical.get(page).start;}
  int width(int page){return physical.get(page).section.w;}
  int height(int page){return physical.get(page).section.h;}
  int top(int page,int gap){return pageTops[page]+page*gap;}
