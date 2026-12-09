@@ -9,3 +9,5 @@ Limitations: this is not a complete TalkBack conformance test. Virtual object bo
 ## Component layout and space budget
 
 The editor chooses full, single-row, grouped, focus or side toolbar layout from measured window space, panel occupancy, keyboard and design metrics. Named groups have categorized overflow; selection fields use measured content width within bounds. Toolbar position can be set to side (where supported). Density and preferred tools update the existing editor chrome without recreating its activity; language changes still recreate. Navigation panel width is draggable in a wide layout. Layout inspector reports actual visible geometry and screen-space overlaps, not semantic accessibility conformance. The inspector counts clipped/offscreen scrollable items intentionally; a nonzero value is not by itself a defect. On very short windows there is no guarantee that every command is simultaneously visible. Native dialog controls still follow platform layout and may not match every custom spacing token.
+
+Instrumentation logs a real LayoutInspector JSON report per tested display; mode changes use a short fade without animating document geometry.
