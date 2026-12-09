@@ -2,6 +2,7 @@ package io.github.devalisina.wordpixel;
 import android.content.*;import android.view.View;import io.github.devalisina.wordpixel.core.AdaptiveUi;
 /** Central UI tokens; never used for physical document sizes. */
 final class DesignTokens{
+ static final int SPACE_XS=4,SPACE_SM=8,SPACE_MD=12,SPACE_LG=16,SPACE_XL=24;
  static final int INK=0xff252a31,BLUE=0xff2359a6,ACTIVE=0xffe1edfc,LINE=0xffd9dee5;
  final Context context;final SharedPreferences prefs;final AdaptiveUi.Density density;final AdaptiveUi.Metrics metrics;final AdaptiveUi.Placement placement;
  DesignTokens(Context c){context=c;prefs=c.getSharedPreferences("ui_design",0);density=parse(AdaptiveUi.Density.class,prefs.getString("density","STANDARD"),AdaptiveUi.Density.STANDARD);placement=parse(AdaptiveUi.Placement.class,prefs.getString("placement","AUTO"),AdaptiveUi.Placement.AUTO);metrics=AdaptiveUi.metrics(density,c.getResources().getConfiguration().fontScale);}
