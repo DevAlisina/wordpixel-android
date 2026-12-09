@@ -5,7 +5,7 @@ import java.util.function.IntUnaryOperator;
 public final class Typography {
  private Typography(){}
  public static int[] tabStops(String text,float scale){TreeSet<Integer> stops=new TreeSet<>();for(String part:text.split(",")){float value=Float.parseFloat(part.trim());if(!Float.isFinite(value)||value<=0||value>2000)throw new IllegalArgumentException("tab stop");stops.add(Math.max(1,Math.round(value*4/3*scale)));}if(stops.size()>64)throw new IllegalArgumentException("too many tab stops");int[] out=new int[stops.size()];int i=0;for(int stop:stops)out[i++]=stop;return out;}
- private static boolean enabled(RichDocument d,String key,int offset){for(RichDocument.Mark m:d.marks)if(m.kind().equals(key)&&m.start()<=offset&&m.end()>offset)return m.value().equals("true");return false;}
+ private static boolean enabled(RichDocument d,String key,int offset){for(RichDocument.Mark m:d.marks)if(m.kind().equals(key)&&m.start()<=offset&&m.end()>offset)return m.value().equals("true");for(RichDocument.Mark m:d.marks)if(m.kind().equals("named")&&m.start()<=offset&&m.end()>offset)return "true".equals(StyleCatalog.resolve(m.value(),d.styles).get(key));return false;}
  public static int adjustBreak(RichDocument d,int from,int split,int count,IntUnaryOperator start,IntUnaryOperator end){
   if(split<=from||split>=count)return split;int result=split;
   int pos=start.applyAsInt(split);int paragraph=pos;while(paragraph>0&&d.text.charAt(paragraph-1)!='\n'&&d.text.charAt(paragraph-1)!='\f')paragraph--;
