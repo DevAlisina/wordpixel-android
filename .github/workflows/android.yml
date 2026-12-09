@@ -1,8 +1,11 @@
 name: Android build
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,11 +29,49 @@ jobs:
           # Consume license prompts without treating yes's SIGPIPE as a failure.
           (set +o pipefail; yes | "$sdkmanager" --sdk_root="$sdk_root" --licenses)
           "$sdkmanager" --sdk_root="$sdk_root" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
-      - run: gradle --no-daemon :engine-core:test :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - name: Compute build version
+        shell: bash
+        run: |
+          echo "VERSION_NAME=0.2.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + 2))" >> "$GITHUB_ENV"
+      - name: Test and check Android lint
+        run: gradle --no-daemon -PciVersionName="$VERSION_NAME" -PciVersionCode="$VERSION_CODE" :engine-core:test :app:lintDebug
+      - name: Build signed optimized APK
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [[ -z "$ANDROID_DEBUG_KEYSTORE_B64" ]]; then
+            echo "::error::Missing ANDROID_DEBUG_KEYSTORE_B64 secret"
+            exit 1
+          fi
+          umask 077
+          export WORDPIXEL_KEYSTORE="$RUNNER_TEMP/wordpixel-ci.jks"
+          trap 'rm -f "$WORDPIXEL_KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 --decode > "$WORDPIXEL_KEYSTORE"
+          unset ANDROID_DEBUG_KEYSTORE_B64
+          gradle --no-daemon -PciVersionName="$VERSION_NAME" -PciVersionCode="$VERSION_CODE" :app:assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/WordPixel-$VERSION_NAME.apk"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not found}}"
+          "$sdk_root/build-tools/35.0.0/apksigner" verify --verbose "dist/WordPixel-$VERSION_NAME.apk"
+          "$sdk_root/build-tools/35.0.0/aapt" dump badging "dist/WordPixel-$VERSION_NAME.apk" | sed -n '1p'
+      - name: Build validation APK for non-release runs
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        run: gradle --no-daemon -PciVersionName="$VERSION_NAME" -PciVersionCode="$VERSION_CODE" :app:assembleDebug
       - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: WordPixel-APK
+          path: dist/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        with:
+          name: WordPixel-Debug
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,3 +79,27 @@ jobs:
           path: |
             engine-core/build/reports/tests/
             app/build/reports/
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WordPixel-APK
+          path: dist
+      - name: Publish GitHub pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="0.2.$GITHUB_RUN_NUMBER"
+          tag="v$version"
+          apk="dist/WordPixel-$version.apk"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WordPixel $version" --prerelease --generate-notes
+          fi
